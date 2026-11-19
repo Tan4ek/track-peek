@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Track Peek" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <desc>A short loop above the valley.</desc>
+  </metadata>
+  <trk>
+    <trkseg>
+      <trkpt lat="46.3158" lon="7.7319"><ele>648</ele><time>2026-06-01T08:00:00Z</time></trkpt>
+      <trkpt lat="46.3162" lon="7.7282"><ele>695</ele><time>2026-06-01T08:05:00Z</time></trkpt>
+      <trkpt lat="46.3198" lon="7.7232"><ele>780</ele><time>2026-06-01T08:15:00Z</time></trkpt>
+      <trkpt lat="46.3207" lon="7.7163"><ele>925</ele><time>2026-06-01T08:30:00Z</time></trkpt>
+      <trkpt lat="46.3235" lon="7.7125"><ele>1060</ele><time>2026-06-01T08:45:00Z</time></trkpt>
+      <trkpt lat="46.3263" lon="7.7141"><ele>1170</ele><time>2026-06-01T08:55:00Z</time></trkpt>
+      <trkpt lat="46.3271" lon="7.7184"><ele>1250</ele><time>2026-06-01T09:05:00Z</time></trkpt>
+      <trkpt lat="46.3252" lon="7.7216"><ele>1150</ele><time>2026-06-01T09:15:00Z</time></trkpt>
+      <trkpt lat="46.3241" lon="7.7264"><ele>1020</ele><time>2026-06-01T09:25:00Z</time></trkpt>
+      <trkpt lat="46.3203" lon="7.7291"><ele>840</ele><time>2026-06-01T09:40:00Z</time></trkpt>
+      <trkpt lat="46.3181" lon="7.7325"><ele>710</ele><time>2026-06-01T09:50:00Z</time></trkpt>
+      <trkpt lat="46.3158" lon="7.7319"><ele>648</ele><time>2026-06-01T09:55:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

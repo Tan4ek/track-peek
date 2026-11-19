@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>TrackPeek</string>
+<key>CFBundleIdentifier</key><string>io.github.tan4ek.trackpeek</string>
+<key>CFBundleName</key><string>Track Peek</string>
+<key>CFBundleDisplayName</key><string>Track Peek</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>GPS Track</string>
+<key>CFBundleTypeRole</key><string>Viewer</string>
+<key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>com.topografix.gpx</string><string>public.fit</string><string>com.garmin.fit</string></array>
+</dict></array>
+<key>UTImportedTypeDeclarations</key><array>
+<dict><key>UTTypeIdentifier</key><string>com.topografix.gpx</string>
+<key>UTTypeDescription</key><string>GPS Exchange Format</string>
+<key>UTTypeConformsTo</key><array><string>public.xml</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>gpx</string></array><key>public.mime-type</key><string>application/gpx+xml</string></dict></dict>
+<dict><key>UTTypeIdentifier</key><string>public.fit</string>
+<key>UTTypeDescription</key><string>FIT Activity</string>
+<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>fit</string></array></dict></dict>
+</array>
+</dict></plist>

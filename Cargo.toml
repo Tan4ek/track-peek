@@ -1,0 +1,39 @@
+[package]
+name = "track-peek"
+version = "0.1.0"
+edition = "2021"
+description = "Quick Look previews for FIT and GPX tracks on macOS, with OpenStreetMap"
+license = "MIT"
+repository = "https://github.com/Tan4ek/track-peek"
+publish = false
+
+[dependencies]
+objc2 = "0.6.4"
+objc2-foundation = "0.3.2"
+objc2-app-kit = "0.3.2"
+objc2-map-kit = "0.3.2"
+objc2-core-location = "0.3.2"
+objc2-quick-look-ui = "0.3.2"
+block2 = "0.6.2"
+quick-xml = "0.38"
+fitparser = "0.11"
+chrono = "0.4"
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+strip = true
+
+[[bin]]
+name = "TrackPeek"
+path = "src/bin/app.rs"
+
+[[bin]]
+name = "TrackPeekExtension"
+path = "src/bin/extension.rs"
+
+[[example]]
+name = "license-notices"
+path = "tools/license-notices.rs"
