@@ -168,10 +168,13 @@ define_class!(
         #[unsafe(method(scrollWheel:))]
         fn scroll(&self, event: &NSEvent) {
             let dy = event.scrollingDeltaY();
-            if event.hasPreciseScrollingDeltas() {
+            let precise = event.hasPreciseScrollingDeltas();
+            let command = event.modifierFlags().contains(NSEventModifierFlags::Command);
+            if precise && !command {
                 self.pan(event.scrollingDeltaX(), dy);
-            } else {
-                self.zoom_by((dy * 0.15).clamp(-1., 1.).exp2(), self.event_point(event));
+            } else if dy != 0. {
+                let sensitivity = if precise { 0.01 } else { 0.15 };
+                self.zoom_by((dy * sensitivity).clamp(-1., 1.).exp2(), self.event_point(event));
             }
         }
 
