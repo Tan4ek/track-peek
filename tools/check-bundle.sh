@@ -10,6 +10,8 @@ test "$TRACK_EXT_ID" = io.github.tan4ek.trackpeek.preview
 test "$TRACK_POINT" = com.apple.quicklook.preview
 test -x "$TRACK_APP/Contents/MacOS/TrackPeek"
 test -x "$TRACK_EXT/Contents/MacOS/TrackPeekExtension"
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$TRACK_APP/Contents/Info.plist")" = TrackPeek.icns
+test -s "$TRACK_APP/Contents/Resources/TrackPeek.icns"
 test -s "$TRACK_APP/Contents/Resources/LICENSE"
 test -s "$TRACK_APP/Contents/Resources/ThirdPartyNotices.txt"
 test -s "$TRACK_APP/Contents/Resources/RustStandardLibraryNotices.html"

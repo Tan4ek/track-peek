@@ -39,6 +39,7 @@ do
     /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $TRACK_BUILD" "$TRACK_PLIST"
 done
 cp LICENSE "$TRACK_APP/Contents/Resources"
+cp config/TrackPeek.icns "$TRACK_APP/Contents/Resources"
 TRACK_SYSROOT="$(rustc --print sysroot)"
 cp "$TRACK_SYSROOT/share/doc/rust/COPYRIGHT-library.html" "$TRACK_APP/Contents/Resources/RustStandardLibraryNotices.html"
 cargo run --locked --quiet --example license-notices -- "$TRACK_APP/Contents/Resources/ThirdPartyNotices.txt"

@@ -18,7 +18,7 @@ Track Peek supports macOS 15 or newer on Apple Silicon. Build it below, or use t
 
 If Finder chooses a different preview provider, check for competing FIT or GPX extensions in the same settings panel. Quick Look can run with the main app closed.
 
-In the standalone viewer, use the segment menu beside the statistics to focus a GPX track segment, a FIT lap or a named FIT segment. Choose **Entire track** to return to the overview. Both views show markers for GPX waypoints, labelled route and track points, and FIT course points with coordinates or a matching GPS timestamp. Quick Look shows the whole route and skips segment boundary markers.
+Both views mark the start and finish, with a shared marker when they overlap at the current zoom. In the standalone viewer, use the segment menu beside the statistics to focus a GPX track segment, a FIT lap or a named FIT segment and see its endpoints. Choose **Entire track** to return to the overview. Both views also show markers for GPX waypoints, labelled route and track points, and FIT course points with coordinates or a matching GPS timestamp. Quick Look shows the whole route and skips segment boundary markers.
 
 FIT files with distance and sensor data show available heart rate, cadence, power, speed and elevation. The horizontal axis starts at zero for the whole track or the selected lap or section. Hover over any chart to see the values and the corresponding position on the map. The other charts follow the same distance and the map stays at the current view. In the standalone app, click a chart and use the left and right arrow keys to step between readings. Missing measurements appear as gaps. If the device did not record distance, Track Peek estimates it from GPS. A FIT file with measured distance but no GPS can show charts on their own.
 
@@ -54,7 +54,7 @@ Test the extracted, notarized app on a clean Mac with download quarantine intact
 
 ## Maps and privacy
 
-The app reads track files locally. Requests to the OpenStreetMap tile server reveal the area being viewed and the requesting IP address. The file and its statistics stay on your Mac. Uncached tiles require internet access. The extension uses an HTTP cache and temporary sandbox exceptions for tile networking on macOS. Optional developer logging is disabled by default and may contain tile coordinates when enabled. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
+The app reads track files locally. Requests to the OpenStreetMap tile server reveal the area being viewed and the requesting IP address. The file and its statistics stay on your Mac. Both views draw standard raster tiles directly, and Quick Look uses a smaller tile budget. Uncached tiles require internet access. The extension uses an HTTP cache and temporary sandbox exceptions for tile networking on macOS. Optional developer logging is disabled by default and may contain tile coordinates when enabled. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
 
 Track Peek displays one track at a time. Limits are 16 MB per file, 300,000 GPS points and 600,000 FIT messages. Elapsed time includes pauses, and calculated elevation gain uses the elevations in the file.
 

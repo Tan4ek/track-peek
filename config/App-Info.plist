@@ -5,6 +5,7 @@
 <key>CFBundleIdentifier</key><string>io.github.tan4ek.trackpeek</string>
 <key>CFBundleName</key><string>Track Peek</string>
 <key>CFBundleDisplayName</key><string>Track Peek</string>
+<key>CFBundleIconFile</key><string>TrackPeek.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
