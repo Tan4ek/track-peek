@@ -165,8 +165,19 @@ define_class!(
         #[unsafe(method(preparePreviewOfFileAtURL:completionHandler:))]
         unsafe fn prepare(&self, url: &NSURL, handler: &DynBlock<dyn Fn(*mut NSError)>) {
             log("prepare_preview");
-            self.open_url(url);
-            handler.call((ptr::null_mut(),));
+            let error = self.open_url(url).err().map(|message| {
+                let description = NSString::from_str(&message).into_super().into_super();
+                let info = NSDictionary::from_retained_objects(
+                    &[unsafe { NSLocalizedDescriptionKey }],
+                    &[description],
+                );
+                unsafe { NSError::errorWithDomain_code_userInfo(
+                    ns_string!("io.github.tan4ek.trackpeek.preview"), 1, Some(&info),
+                ) }
+            });
+            let error_ptr = error.as_ref()
+                .map_or(ptr::null_mut(), |error| Retained::as_ptr(error).cast_mut());
+            handler.call((error_ptr,));
         }
     }
 );
@@ -180,7 +191,7 @@ impl PreviewController {
         controller
     }
 
-    pub fn open_url(&self, url: &NSURL) {
+    pub fn open_url(&self, url: &NSURL) -> Result<(), String> {
         // shortcut: bounded files decode on the main thread; move decoding off-thread for larger recordings.
         let _ = self.view();
         self.ivars().charts_only.set(false);
@@ -199,11 +210,16 @@ impl PreviewController {
         if let Some(stats) = self.ivars().stats.borrow().as_ref() {
             stats.setStringValue(ns_string!(""));
         }
-        let path = url.path().map(|s| PathBuf::from(s.to_string()));
-        let loaded = path
-            .as_deref()
-            .ok_or_else(|| "Not a local file.".to_string())
-            .and_then(track::Track::read);
+        let loaded = if let Some(path) = url.path().filter(|_| url.isFileURL()) {
+            let scoped = unsafe { url.startAccessingSecurityScopedResource() };
+            let result = track::Track::read(&PathBuf::from(path.to_string()));
+            if scoped {
+                unsafe { url.stopAccessingSecurityScopedResource() };
+            }
+            result
+        } else {
+            Err("Choose a local track file.".into())
+        };
         match loaded {
             Ok(mut track) => {
                 if !self.ivars().show_sections.get() {
@@ -278,6 +294,7 @@ impl PreviewController {
                 if let Some(map) = self.ivars().map.borrow().as_ref() {
                     map.set_track(Some(track));
                 }
+                Ok(())
             }
             Err(error) => {
                 log(&format!("file_error={}", error));
@@ -286,6 +303,7 @@ impl PreviewController {
                     detail.setToolTip(None);
                 }
                 self.layout_content();
+                Err(error)
             }
         }
     }

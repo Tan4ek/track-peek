@@ -101,6 +101,7 @@ struct MapData {
 pub(crate) struct MapState {
     data: RefCell<MapData>,
     callout: RefCell<Option<Retained<NSTextField>>>,
+    tile_status: RefCell<Option<Retained<NSTextField>>>,
     overlay: RefCell<Option<Retained<MapCanvas>>>,
     tile_root: Retained<CALayer>,
     tile_layers: RefCell<Vec<(Tile, Retained<CALayer>)>>,
@@ -255,6 +256,7 @@ impl MapView {
         let this = Self::alloc(mtm).set_ivars(MapState {
             data: RefCell::default(),
             callout: RefCell::default(),
+            tile_status: RefCell::default(),
             overlay: RefCell::default(),
             tile_root,
             tile_layers: RefCell::default(),
@@ -359,6 +361,7 @@ impl MapView {
         self.ivars().tile_layers.borrow_mut().clear();
         unsafe { self.ivars().tile_root.setSublayers(None) };
         self.hide_callout();
+        self.show_tile_status(false);
         self.setHidden(hidden);
         self.redraw();
     }
@@ -616,8 +619,42 @@ impl MapView {
             }
             data.images.insert(tile, image);
         }
+        let unavailable = data
+            .content
+            .as_ref()
+            .and_then(|content| content.scene.as_ref())
+            .is_some_and(|scene| {
+                !scene.tiles.is_empty()
+                    && scene
+                        .tiles
+                        .iter()
+                        .all(|(tile, _)| matches!(data.images.get(tile), Some(None)))
+            });
         drop(data);
+        self.show_tile_status(unavailable);
         self.request_visible_tiles();
+    }
+
+    fn show_tile_status(&self, unavailable: bool) {
+        let mut status = self.ivars().tile_status.borrow_mut();
+        if unavailable && status.is_none() {
+            let label =
+                NSTextField::labelWithString(ns_string!("Map tiles unavailable"), self.mtm());
+            label.setFont(Some(&NSFont::systemFontOfSize(11.)));
+            label.setDrawsBackground(true);
+            label.setBackgroundColor(Some(&NSColor::controlBackgroundColor()));
+            let size = label.fittingSize();
+            label.setFrame(NSRect::new(
+                NSPoint::new(8., (self.bounds().size.height - size.height - 8.).max(0.)),
+                size,
+            ));
+            label.setAutoresizingMask(NSAutoresizingMaskOptions::ViewMinYMargin);
+            self.addSubview(&label);
+            status.replace(label);
+        }
+        if let Some(label) = status.as_ref() {
+            label.setHidden(!unavailable);
+        }
     }
 }
 

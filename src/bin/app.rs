@@ -24,7 +24,6 @@ define_class!(
         fn launched(&self,_notification:&NSNotification) { self.show_window(); }
         #[unsafe(method(application:openURLs:))]
         fn open_urls(&self,_app:&NSApplication,urls:&NSArray<NSURL>) {
-            self.show_window();
             // shortcut: one window displays the first selected file; add multiple windows if needed.
             if let Some(url)=urls.firstObject() { self.open(&url); }
         }
@@ -93,7 +92,8 @@ impl Delegate {
             );
         }
         if let Some(controller) = self.ivars().controller.get() {
-            controller.open_url(url);
+            // The view displays the failure inline.
+            let _ = controller.open_url(url);
         }
     }
     fn menus(&self, app: &NSApplication) {

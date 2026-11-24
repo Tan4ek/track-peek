@@ -15,6 +15,10 @@ test -s "$TRACK_APP/Contents/Resources/TrackPeek.icns"
 test -s "$TRACK_APP/Contents/Resources/LICENSE"
 test -s "$TRACK_APP/Contents/Resources/ThirdPartyNotices.txt"
 test -s "$TRACK_APP/Contents/Resources/RustStandardLibraryNotices.html"
+TRACK_PRIVACY="$TRACK_APP/Contents/Resources/PrivacyInfo.xcprivacy"
+TRACK_EXT_PRIVACY="$TRACK_EXT/Contents/Resources/PrivacyInfo.xcprivacy"
+plutil -lint -- "$TRACK_PRIVACY" "$TRACK_EXT_PRIVACY"
+cmp -s "$TRACK_PRIVACY" "$TRACK_EXT_PRIVACY"
 test "$(lipo -archs "$TRACK_APP/Contents/MacOS/TrackPeek")" = arm64
 test "$(lipo -archs "$TRACK_EXT/Contents/MacOS/TrackPeekExtension")" = arm64
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:QLSupportedContentTypes:0' "$TRACK_EXT/Contents/Info.plist")" = com.topografix.gpx

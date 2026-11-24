@@ -28,11 +28,14 @@ mkdir -p dist
 TRACK_STAGE="$(mktemp -d "$TRACK_ROOT/dist/.build.XXXXXX")"
 TRACK_APP="$TRACK_STAGE/TrackPeek.app"
 TRACK_EXT="$TRACK_APP/Contents/PlugIns/TrackPeek.appex"
-mkdir -p "$TRACK_APP/Contents/MacOS" "$TRACK_EXT/Contents/MacOS" "$TRACK_APP/Contents/Resources"
+mkdir -p "$TRACK_APP/Contents/MacOS" "$TRACK_EXT/Contents/MacOS" \
+    "$TRACK_APP/Contents/Resources" "$TRACK_EXT/Contents/Resources"
 cp "$TRACK_TARGET/release/TrackPeek" "$TRACK_APP/Contents/MacOS/TrackPeek"
 cp "$TRACK_TARGET/release/TrackPeekExtension" "$TRACK_EXT/Contents/MacOS/TrackPeekExtension"
 cp config/App-Info.plist "$TRACK_APP/Contents/Info.plist"
 cp config/Preview-Info.plist "$TRACK_EXT/Contents/Info.plist"
+cp config/PrivacyInfo.xcprivacy "$TRACK_APP/Contents/Resources/"
+cp config/PrivacyInfo.xcprivacy "$TRACK_EXT/Contents/Resources/"
 for TRACK_PLIST in "$TRACK_APP/Contents/Info.plist" "$TRACK_EXT/Contents/Info.plist"
 do
     /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $TRACK_VERSION" "$TRACK_PLIST"
