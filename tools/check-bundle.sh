@@ -20,6 +20,8 @@ test "$(lipo -archs "$TRACK_EXT/Contents/MacOS/TrackPeekExtension")" = arm64
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:QLSupportedContentTypes:0' "$TRACK_EXT/Contents/Info.plist")" = com.topografix.gpx
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:QLSupportedContentTypes:1' "$TRACK_EXT/Contents/Info.plist")" = public.fit
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:QLSupportedContentTypes:2' "$TRACK_EXT/Contents/Info.plist")" = com.garmin.fit
+test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:QLSupportedContentTypes:3' "$TRACK_EXT/Contents/Info.plist")" = com.garmin.tcx
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDocumentTypes:0:LSItemContentTypes:3' "$TRACK_APP/Contents/Info.plist")" = com.garmin.tcx
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$TRACK_APP/Contents/Info.plist")" = "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$TRACK_EXT/Contents/Info.plist")"
 codesign --verify --deep --strict "$TRACK_APP"
 echo "Verified Track Peek bundle: $TRACK_APP"

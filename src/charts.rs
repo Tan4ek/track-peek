@@ -128,7 +128,7 @@ impl ChartView {
         view.addTrackingArea(&area);
         view.setAccessibilityElement(true);
         view.setAccessibilityRole(Some(unsafe { NSAccessibilitySliderRole }));
-        view.setAccessibilityLabel(Some(ns_string!("FIT charts by distance")));
+        view.setAccessibilityLabel(Some(ns_string!("Activity charts by distance")));
         view.setAccessibilityHelp(Some(ns_string!(
             "Use the left and right arrows to inspect a point on the route."
         )));

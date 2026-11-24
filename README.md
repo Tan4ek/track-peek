@@ -2,11 +2,11 @@
 
 [![macOS build](https://github.com/Tan4ek/track-peek/actions/workflows/ci.yml/badge.svg)](https://github.com/Tan4ek/track-peek/actions/workflows/ci.yml)
 
-Preview FIT and GPX tracks in Finder with **Space**. Track Peek shows your route on OpenStreetMap, along with distance, elapsed time, elevation gain, date and point count when available. It uses native macOS views and includes a standalone viewer.
+Preview FIT, GPX and TCX tracks in Finder with **Space**. Track Peek shows your route on OpenStreetMap, along with distance, elapsed time, elevation gain, date and point count when available. It uses native macOS views and includes a standalone viewer.
 
 ![GPX Quick Look preview with a description, statistics and an OpenStreetMap basemap](demo/quicklook-gpx.jpg)
 
-Try the synthetic [GPX loop](demo/Ridge-loop.gpx) and [FIT track](demo/Synthetic.fit), or see the [FIT preview](demo/quicklook-fit.jpg). The header shows the description in a GPX file or the course name in a FIT file when present. Finder displays the filename.
+Try the synthetic [GPX loop](demo/Ridge-loop.gpx), [FIT track](demo/Synthetic.fit) and [TCX ride](demo/Ridge-ride.tcx), or see the [FIT preview](demo/quicklook-fit.jpg). The header shows the track description or course name when present. Finder displays the filename.
 
 ## Use on macOS
 
@@ -14,13 +14,21 @@ Track Peek supports macOS 15 or newer on Apple Silicon. Build it below, or use t
 
 1. Move **TrackPeek.app** to **Applications** and open it once.
 2. Enable **Track Peek OSM** in **System Settings → General → Login Items & Extensions → Quick Look**.
-3. Select a FIT or GPX file in Finder and press **Space**. For the standalone viewer, choose **File → Open…** or press **⌘O**.
+3. Select a FIT, GPX or TCX file in Finder and press **Space**. For the standalone viewer, choose **File → Open…** or press **⌘O**.
 
-If Finder chooses a different preview provider, check for competing FIT or GPX extensions in the same settings panel. Quick Look can run with the main app closed.
+If Finder chooses a different preview provider, check for competing track preview extensions in the same settings panel. Quick Look can run with the main app closed.
 
-Both views mark the start and finish, with a shared marker when they overlap at the current zoom. In the standalone viewer, use the segment menu beside the statistics to focus a GPX track segment, a FIT lap or a named FIT segment and see its endpoints. Choose **Entire track** to return to the overview. Both views also show markers for GPX waypoints, labelled route and track points, and FIT course points with coordinates or a matching GPS timestamp. Quick Look shows the whole route and skips segment boundary markers.
+Hold **⌘** and scroll vertically over the map to zoom around the pointer in either view.
 
-FIT files with distance and sensor data show available heart rate, cadence, power, speed and elevation. The horizontal axis starts at zero for the whole track or the selected lap or section. Hover over any chart to see the values and the corresponding position on the map. The other charts follow the same distance and the map stays at the current view. In the standalone app, click a chart and use the left and right arrow keys to step between readings. Missing measurements appear as gaps. If the device did not record distance, Track Peek estimates it from GPS. A FIT file with measured distance but no GPS can show charts on their own.
+Both views mark the start and finish, with a shared marker when they overlap at the current zoom. In the standalone viewer, use the segment menu beside the statistics to focus a GPX track segment, a FIT or TCX activity lap, or a named FIT segment. Choose **Entire track** to return to the overview. Both views show GPX waypoints, labelled GPX route and track points, and FIT or TCX course points. Quick Look shows the whole route and skips segment boundary markers.
+
+FIT and TCX files with distance and sensor data show available heart rate, cadence, power, speed and elevation. The horizontal axis starts at zero for the whole track or the selected lap or section. Hover over any chart to see the values and the corresponding position on the map. The other charts follow the same distance and the map stays at the current view. In the standalone app, click a chart and use the left and right arrow keys to step between readings. Missing measurements appear as gaps. If the device did not record distance, Track Peek estimates it from GPS. Activities with distance readings and no GPS can show charts on their own.
+
+### Format versions
+
+- **FIT** protocol 1.0 and 2.0, including files with 12-byte or 14-byte headers.
+- **GPX** 1.0 and 1.1, including tracks, routes and waypoints.
+- **TCX** 1 and 2, including recorded activities and courses. Open older Garmin XML files with the `.hst` or `.crs` extension through **File → Open…**, or use a `.tcx` copy for Quick Look.
 
 ## Build and test
 
@@ -50,7 +58,7 @@ env SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID)" bash tools/b
 bash tools/notarize.sh YOUR_KEYCHAIN_PROFILE
 ```
 
-Test the extracted, notarized app on a clean Mac with download quarantine intact. Check FIT and GPX separately in Finder with the app closed and an empty tile cache for each format. Verify the basemap, track, statistics and switching between files. Publish the stapled ZIP and checksum after these checks. [Apple's notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+Test the extracted, notarized app on a clean Mac with download quarantine intact. Check FIT, GPX and TCX separately in Finder with the app closed and an empty tile cache for each format. Verify the basemap, track, statistics and switching between files. Publish the stapled ZIP and checksum after these checks. [Apple's notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 
 ## Maps and privacy
 

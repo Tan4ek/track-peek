@@ -38,7 +38,10 @@ define_class!(
             panel.setCanChooseDirectories(false);
             panel.setAllowsMultipleSelection(false);
             #[allow(deprecated)]
-            panel.setAllowedFileTypes(Some(&NSArray::from_retained_slice(&[NSString::from_str("gpx"),NSString::from_str("fit")])));
+            panel.setAllowedFileTypes(Some(&NSArray::from_retained_slice(&[
+                NSString::from_str("fit"), NSString::from_str("gpx"), NSString::from_str("tcx"),
+                NSString::from_str("hst"), NSString::from_str("crs"),
+            ])));
             if panel.runModal()==NSModalResponseOK { if let Some(url)=panel.URL() { self.open(&url); } }
         }
     }

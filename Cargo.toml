@@ -1,8 +1,8 @@
 [package]
 name = "track-peek"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
-description = "Quick Look previews for FIT and GPX tracks on macOS, with OpenStreetMap"
+description = "Quick Look previews for FIT, GPX and TCX tracks on macOS, with OpenStreetMap"
 license = "MIT"
 repository = "https://github.com/Tan4ek/track-peek"
 publish = false

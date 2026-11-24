@@ -13,7 +13,7 @@ pub(crate) enum Metric {
 }
 
 impl Metric {
-    const ALL: [Self; 5] = [
+    pub(crate) const ALL: [Self; 5] = [
         Self::HeartRate,
         Self::Cadence,
         Self::Power,
@@ -174,9 +174,17 @@ pub(crate) struct TelemetryBuilder {
 }
 
 impl TelemetryBuilder {
+    pub(crate) fn distance(&self) -> f64 {
+        self.distance
+    }
+
     pub(crate) fn start_segment(&mut self) {
-        self.previous_coordinate = None;
+        self.break_track();
         self.device_anchor = None;
+    }
+
+    pub(crate) fn break_track(&mut self) {
+        self.previous_coordinate = None;
         self.new_segment = true;
     }
 
@@ -190,7 +198,6 @@ impl TelemetryBuilder {
             .or_else(|| number(record, "speed"))
             .filter(|value| *value >= 0.)
             .map(|value| value * 3.6);
-        let index = self.readings.len();
         self.push_reading(
             number(record, "distance").filter(|value| *value >= 0.),
             coordinate,
@@ -206,16 +213,16 @@ impl TelemetryBuilder {
                     .map(|value| value as f32)
                     .filter(|value| value.is_finite())
             }),
-        );
-        index
+        )
     }
 
-    fn push_reading(
+    pub(crate) fn push_reading(
         &mut self,
         device_distance: Option<f64>,
         coordinate: Option<(f64, f64)>,
         values: [Option<f32>; Metric::ALL.len()],
-    ) {
+    ) -> usize {
+        let index = self.readings.len();
         let step = self
             .previous_coordinate
             .zip(coordinate)
@@ -226,8 +233,13 @@ impl TelemetryBuilder {
                 // The file's distance is cumulative. GPS estimates between recorded values
                 // should not be counted a second time when the next recorded value arrives.
                 Some((previous, offset)) if raw >= previous => {
-                    self.distance = self.distance.max(raw + offset);
-                    self.device_anchor = Some((raw, offset));
+                    let adjusted = raw + offset;
+                    if adjusted.is_finite() {
+                        self.distance = self.distance.max(adjusted);
+                        self.device_anchor = Some((raw, offset));
+                    } else {
+                        self.distance += step;
+                    }
                 }
                 _ => {
                     self.distance += step;
@@ -242,6 +254,7 @@ impl TelemetryBuilder {
             values,
             new_segment: std::mem::take(&mut self.new_segment),
         });
+        index
     }
 
     pub(crate) fn finish(self) -> Option<Telemetry> {
@@ -270,6 +283,20 @@ impl TelemetryBuilder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cumulative_distance_stays_finite_after_device_reset() {
+        let mut builder = TelemetryBuilder::default();
+        for distance in [0., 1e308, 0., 1e308] {
+            builder.push_reading(Some(distance), None, [Some(120.), None, None, None, None]);
+        }
+        let telemetry = builder.finish().unwrap();
+        assert_eq!(telemetry.distance, 1e308);
+        assert!(telemetry
+            .readings
+            .iter()
+            .all(|reading| reading.distance.is_finite()));
+    }
 
     #[test]
     fn distance_prefers_device_preserves_breaks_and_locates_unpositioned_readings() {

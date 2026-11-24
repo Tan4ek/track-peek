@@ -7,13 +7,13 @@
 <key>CFBundleDisplayName</key><string>Track Peek OSM</string>
 <key>CFBundlePackageType</key><string>XPC!</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleShortVersionString</key><string>0.1.1</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSExtension</key><dict>
 <key>NSExtensionPointIdentifier</key><string>com.apple.quicklook.preview</string>
 <key>NSExtensionPrincipalClass</key><string>TrackPeekController</string>
 <key>NSExtensionAttributes</key><dict>
-<key>QLSupportedContentTypes</key><array><string>com.topografix.gpx</string><string>public.fit</string><string>com.garmin.fit</string></array>
+<key>QLSupportedContentTypes</key><array><string>com.topografix.gpx</string><string>public.fit</string><string>com.garmin.fit</string><string>com.garmin.tcx</string></array>
 <key>QLSupportsSearchableItems</key><false/>
 </dict></dict>
 </dict></plist>

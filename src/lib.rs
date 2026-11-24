@@ -72,7 +72,7 @@ define_class!(
             let root = NSView::initWithFrame(NSView::alloc(mtm), NSRect::new(NSPoint::new(0.,0.), NSSize::new(900.,620.)));
             let map = MapView::new(mtm, root.bounds(), !self.ivars().show_sections.get());
             root.addSubview(&map);
-            let detail = NSTextField::wrappingLabelWithString(ns_string!("Open a FIT or GPX file with File → Open… (⌘O)"), mtm);
+            let detail = NSTextField::wrappingLabelWithString(ns_string!("Open a FIT, GPX or TCX file with File → Open… (⌘O)"), mtm);
             detail.setFont(Some(&NSFont::boldSystemFontOfSize(13.)));
             detail.setMaximumNumberOfLines(2);
             root.addSubview(&detail);
@@ -230,7 +230,8 @@ impl PreviewController {
                     );
                 }
                 if let Some(stats) = self.ivars().stats.borrow().as_ref() {
-                    let mut label = if track.summary.points == 0 && track.telemetry.is_none() {
+                    let mut label = if !track.summary.has_statistics() && track.telemetry.is_none()
+                    {
                         String::new()
                     } else {
                         track.summary.label()

@@ -12,6 +12,8 @@ use std::{io::Read, ops::Range, path::Path};
 
 use crate::telemetry::{Telemetry, TelemetryBuilder};
 
+mod tcx;
+
 const MAX_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_POINTS: usize = 300_000;
 const MAX_FIT_MESSAGES: usize = 600_000;
@@ -51,6 +53,10 @@ pub struct Summary {
 }
 
 impl Summary {
+    pub(crate) fn has_statistics(&self) -> bool {
+        self.points > 0 || self.distance_m > 0. || self.elapsed_s.is_some() || self.start.is_some()
+    }
+
     pub fn label(&self) -> String {
         let mut parts = vec![format!("{:.2} km", self.distance_m / 1000.)];
         if let Some(seconds) = self.elapsed_s {
@@ -99,10 +105,31 @@ impl Track {
         if bytes.len() as u64 > MAX_BYTES {
             return Err("Files larger than 16 MB are not supported.".into());
         }
+        Self::decode(&bytes)
+    }
+
+    fn decode(bytes: &[u8]) -> Result<Self, String> {
         if bytes.get(8..12) == Some(b".FIT") {
-            Self::fit(&bytes)
-        } else {
-            Self::gpx(&bytes)
+            return Self::fit(bytes);
+        }
+        let mut reader = Reader::from_reader(bytes);
+        reader.config_mut().expand_empty_elements = true;
+        loop {
+            match reader
+                .read_event()
+                .map_err(|e| format!("Invalid XML: {e}"))?
+            {
+                Event::Start(event) => {
+                    return match event.local_name().as_ref() {
+                        b"gpx" => Self::gpx(bytes),
+                        b"TrainingCenterDatabase" => tcx::read(reader),
+                        _ => Err("This is not a FIT, GPX or TCX document.".into()),
+                    };
+                }
+                Event::DocType(_) => return Err("XML document types are not supported.".into()),
+                Event::Eof => return Err("No track document found.".into()),
+                _ => {}
+            }
         }
     }
 
@@ -110,31 +137,24 @@ impl Track {
         segments: Vec<Vec<Point>>,
         markers: Vec<Marker>,
         telemetry: Option<Telemetry>,
+        mut summary: Summary,
     ) -> Result<Self, String> {
         let points = segments.iter().map(Vec::len).sum();
-        if points == 0 && markers.is_empty() && telemetry.is_none() {
-            return Err("No GPS track, route or waypoints in this file.".into());
-        }
         if points > MAX_POINTS || markers.len() > MAX_POINTS {
             return Err("Tracks with more than 300,000 points are not supported.".into());
         }
-        let mut summary = Summary {
-            points,
-            distance_m: if points == 0 {
-                telemetry
-                    .as_ref()
-                    .map_or(0., |telemetry| telemetry.distance)
-            } else {
-                0.
-            },
-            ..Summary::default()
-        };
+        if points == 0 && markers.is_empty() && telemetry.is_none() && !summary.has_statistics() {
+            return Err("No track, waypoints or activity data in this file.".into());
+        }
+        summary.points = points;
+        let mut gps_distance = 0.;
+        let mut first_time = None;
         let mut last_time = None;
         let mut ordered = true;
         for segment in &segments {
             for p in segment {
                 if let Some(time) = p.time {
-                    summary.start.get_or_insert(time);
+                    first_time.get_or_insert(time);
                     if last_time.is_some_and(|previous| time < previous) {
                         ordered = false;
                     }
@@ -143,15 +163,24 @@ impl Track {
             }
             for pair in segment.windows(2) {
                 let (a, b) = (&pair[0], &pair[1]);
-                summary.distance_m += distance_between((a.lat, a.lon), (b.lat, b.lon));
+                gps_distance += distance_between((a.lat, a.lon), (b.lat, b.lon));
                 if let Some((a, b)) = a.elevation.zip(b.elevation) {
                     *summary.ascent_m.get_or_insert(0.) += (b - a).max(0.);
                 }
             }
         }
-        if ordered {
-            summary.elapsed_s = summary
-                .start
+        if summary.distance_m == 0. {
+            summary.distance_m = if points == 0 {
+                telemetry
+                    .as_ref()
+                    .map_or(0., |telemetry| telemetry.distance)
+            } else {
+                gps_distance
+            };
+        }
+        summary.start = summary.start.or(first_time);
+        if summary.elapsed_s.is_none() && ordered {
+            summary.elapsed_s = first_time
                 .zip(last_time)
                 .filter(|(a, b)| b > a)
                 .map(|(a, b)| (b - a) as f64);
@@ -341,7 +370,7 @@ impl Track {
             return Err("Incomplete GPX document.".into());
         }
         flush(&mut segments, &mut segment);
-        let mut track = Self::finish(segments, markers, None)?;
+        let mut track = Self::finish(segments, markers, None, Summary::default())?;
         if track.segments.len() > 1 {
             let mut start = 0;
             for (index, segment) in track.segments.iter().enumerate() {
@@ -523,7 +552,7 @@ impl Track {
         }
         flush(&mut segments, &mut segment);
         mark_repeated_boundaries(&mut markers);
-        let mut track = Self::finish(segments, markers, telemetry.finish())?;
+        let mut track = Self::finish(segments, markers, telemetry.finish(), Summary::default())?;
         track.sections = sections;
         track.description = description;
         if sessions > 0 {
@@ -766,6 +795,55 @@ mod tests {
     }
 
     #[test]
+    fn fit_protocol_versions_and_header_crc() {
+        let sample = include_bytes!("../demo/Synthetic.fit");
+        let data = &sample[12..sample.len() - 2];
+        for (protocol, header_size, header_crc) in [
+            (0x10, 12, false),
+            (0x10, 14, true),
+            (0x20, 14, false),
+            (0x20, 14, true),
+        ] {
+            let mut bytes = vec![header_size, protocol, 0, 0];
+            bytes.extend((data.len() as u32).to_le_bytes());
+            bytes.extend(b".FIT");
+            if header_size == 14 {
+                let crc = if header_crc { fit_crc(&bytes) } else { 0 };
+                bytes.extend(crc.to_le_bytes());
+            }
+            bytes.extend(data);
+            let footer_start = if header_crc { header_size as usize } else { 0 };
+            bytes.extend(fit_crc(&bytes[footer_start..]).to_le_bytes());
+            let track = Track::decode(&bytes).unwrap();
+            assert_eq!(track.summary.points, 3);
+            assert_eq!(track.summary.elapsed_s, Some(120.));
+        }
+    }
+
+    #[test]
+    fn gpx_versions_read_root_metadata_and_namespaced_tracks() {
+        for (version, namespace, description) in [
+            ("1.0", "1/0", "<g:desc>Ridge walk</g:desc>"),
+            (
+                "1.1",
+                "1/1",
+                "<g:metadata><g:desc>Ridge walk</g:desc></g:metadata>",
+            ),
+        ] {
+            let xml = format!(
+                r#"<g:gpx version="{version}" creator="Track Peek" xmlns:g="http://www.topografix.com/GPX/{namespace}">
+                {description}<g:wpt lat="0" lon="0"><g:name>Water</g:name></g:wpt>
+                <g:trk><g:trkseg><g:trkpt lat="1" lon="2"/><g:trkpt lat="1.01" lon="2"/></g:trkseg></g:trk>
+            </g:gpx>"#
+            );
+            let track = Track::decode(xml.as_bytes()).unwrap();
+            assert_eq!(track.summary.points, 2);
+            assert_eq!(track.markers[0].name, "Water");
+            assert_eq!(track.description.as_deref(), Some("Ridge walk"));
+        }
+    }
+
+    #[test]
     fn fit_requires_footer_crc_and_accepts_concatenated_streams() {
         let bytes = include_bytes!("../demo/Synthetic.fit");
         assert!(Track::fit(&bytes[..bytes.len() - 2]).is_err());
@@ -977,8 +1055,13 @@ mod tests {
         bytes.extend((data.len() as u32).to_le_bytes());
         bytes.extend(b".FIT");
         bytes.extend(data);
+        bytes.extend(fit_crc(&bytes).to_le_bytes());
+        bytes
+    }
+
+    fn fit_crc(bytes: &[u8]) -> u16 {
         let mut crc = 0_u16;
-        for byte in &bytes {
+        for byte in bytes {
             crc ^= *byte as u16;
             for _ in 0..8 {
                 crc = if crc & 1 != 0 {
@@ -988,7 +1071,6 @@ mod tests {
                 };
             }
         }
-        bytes.extend(crc.to_le_bytes());
-        bytes
+        crc
     }
 }
